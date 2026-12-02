@@ -1,6 +1,8 @@
 # ABS XLSX Turbo for Excel on Mac
 
-Format selected cells and adjust zoom in desktop Excel for Mac. [**Download the latest add-in**](https://github.com/abnershang/abs-xlsx-turbo/releases/latest)
+Cycle through cell formats and adjust zoom with keyboard shortcuts in desktop Excel for Mac. This independent add-in adapts the formatting workflow from Training The Street’s TTS Turbo Macros. [**Download the latest ABS add-in**](https://github.com/abnershang/abs-xlsx-turbo/releases/latest)
+
+Training The Street offers TTS Turbo Macros as a paid subscription on Microsoft Marketplace. If these shortcuts help you build financial models, please consider subscribing to support Training The Street’s years of work teaching Excel and financial modeling. [Subscribe to TTS Turbo Macros](https://marketplace.microsoft.com/en-us/product/saas/trainingthestreetllc1714397318263.ttesturbos_test?tab=Overview)
 
 ## Install or update
 
