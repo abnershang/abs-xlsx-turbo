@@ -251,8 +251,15 @@ def publish(repo, evidence, notes, asset, run_id, expected_sha):
     if final_gate["draft_id"] != release_id:
         raise ReleaseError("The draft changed during preparation. Inspect the remote state before retrying")
     verified_asset(prefix, release_id, evidence, required=True)
-    api(release_path, method="PATCH", data={"draft": False, "make_latest": "true"})
-    published = api(release_path)
+    try:
+        api(release_path, method="PATCH", data={"draft": False, "make_latest": "true"})
+    except ReleaseError:
+        # The server may have published the release before the response was lost.
+        published = api(release_path)
+        if published.get("draft") is not False:
+            raise
+    else:
+        published = api(release_path)
     assert_release_metadata(published, {**metadata, "draft": False})
     verified_asset(prefix, release_id, evidence, required=True)
     if tag_commit(prefix, tag) != commit:

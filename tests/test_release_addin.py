@@ -143,6 +143,17 @@ class ReleaseTests(unittest.TestCase):
             self.publish()
         self.assertEqual(len(self.github.writes), 3)
 
+    def test_lost_publish_response_checks_the_same_release_without_republishing(self):
+        def lose_response(path, **options):
+            result = self.github.api(path, **options)
+            if path == RELEASE_PATH and options.get("method") == "PATCH":
+                raise release.ReleaseError("Response lost")
+            return result
+
+        with patch.object(release, "api", lose_response):
+            self.assertEqual(self.publish()["sha256"], DIGEST)
+        self.assertEqual(self.github.writes.count(("PATCH", RELEASE_PATH)), 1)
+
     def test_can_resume_a_matching_draft_and_asset_owned_by_the_same_run(self):
         metadata = self.check()["metadata"]
         self.github.tag = COMMIT
