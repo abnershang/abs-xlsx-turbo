@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = "ABS.xlam"
+NATIVE_ASSET = "ABS.xlam"
 VERSION = re.compile(r"[1-9][0-9]{3}\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[0-2])")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -73,20 +73,20 @@ def prepare(version, commit, scratch):
         raise ReleaseError("The checkout must match the exact requested commit")
 
     notes = release_notes(git_show(commit, "CHANGELOG.md").decode("utf-8"), version)
-    contents = git_show(commit, ASSET)
-    asset = scratch / ASSET
+    contents = git_show(commit, NATIVE_ASSET)
+    asset = scratch / f"abs-xlsx-turbo-{version}.xlam"
     asset.write_bytes(contents)
     check = subprocess.run([
         sys.executable, str(ROOT / "scripts" / "build_xlam.py"),
         "--template", str(asset), "--check",
     ], capture_output=True, text=True, cwd=ROOT, check=False)
     if check.returncode:
-        raise ReleaseError(f"Committed {ASSET} failed the native package check: {check.stderr.strip()}")
+        raise ReleaseError(f"Committed {NATIVE_ASSET} failed the native package check: {check.stderr.strip()}")
     evidence = {
         "version": version,
         "commit": commit,
         "tag": "v" + version,
-        "asset": ASSET,
+        "asset": asset.name,
         "size": len(contents),
         "sha256": sha256(contents).hexdigest(),
     }
@@ -134,14 +134,14 @@ def expected_draft(evidence, notes, validation_url, run_id):
         f"{notes}\n\n### Release verification\n\n"
         f"- Release commit `{evidence['commit']}`\n"
         f"- [Passing main validation]({validation_url})\n"
-        f"- `{ASSET}` SHA-256 `{evidence['sha256']}`\n"
+        f"- `{evidence['asset']}` SHA-256 `{evidence['sha256']}`\n"
     )
     if run_id:
         body += f"\n<!-- abs-xlsx-turbo-release-run: {run_id} -->\n"
     return {
         "tag_name": evidence["tag"],
         "target_commitish": evidence["commit"],
-        "name": "ABS XLSX Turbo " + evidence["version"],
+        "name": Path(evidence["asset"]).stem,
         "body": body,
         "draft": True,
         "prerelease": False,
@@ -156,20 +156,21 @@ def assert_release_metadata(actual, expected):
 
 
 def verified_asset(prefix, release_id, evidence, *, required=False):
+    name = evidence["asset"]
     pages = api(f"{prefix}/releases/{release_id}/assets?per_page=100", pages=True)
     assets = [asset for page in pages for asset in page]
     if not assets and not required:
         return None
-    if (len(assets) == 1 and assets[0].get("name") == ASSET and
+    if (len(assets) == 1 and assets[0].get("name") == name and
             assets[0].get("state") == "starter" and assets[0].get("size") == 0):
         raise ReleaseError(
-            f"An incomplete 0-byte {ASSET} upload was preserved. Inspect the draft, "
-            f"remove only that incomplete {ASSET} upload, then rerun the same workflow run"
+            f"An incomplete 0-byte {name} upload was preserved. Inspect the draft, "
+            f"remove only that incomplete {name} upload, then rerun the same workflow run"
         )
-    if (len(assets) != 1 or assets[0].get("name") != ASSET or
+    if (len(assets) != 1 or assets[0].get("name") != name or
             assets[0].get("state") != "uploaded" or assets[0].get("size") != evidence["size"] or
             assets[0].get("digest") != "sha256:" + evidence["sha256"]):
-        raise ReleaseError(f"The release asset does not match the verified {ASSET}. Existing files preserved")
+        raise ReleaseError(f"The release asset does not match the verified {name}. Existing files preserved")
     return assets[0]
 
 
@@ -243,7 +244,7 @@ def publish(repo, evidence, notes, asset, run_id, expected_sha):
             # An upload can succeed, fail cleanly, or leave a partial asset.
             if verified_asset(prefix, release_id, evidence) is None:
                 raise ReleaseError(
-                    f"Upload of {ASSET} failed and the draft has no asset. Rerun the same workflow run"
+                    f"Upload of {evidence['asset']} failed and the draft has no asset. Rerun the same workflow run"
                 ) from error
 
     # Reapply remote gates after upload, before the only publish mutation.
@@ -297,7 +298,7 @@ def main():
             output.write(
                 f"{summary}\n\n- Tag `{evidence['tag']}`\n- Commit `{evidence['commit']}`\n"
                 f"- [Passing main validation]({evidence['validation_url']})\n"
-                f"- `{ASSET}` SHA-256 `{evidence['sha256']}`\n"
+                f"- `{evidence['asset']}` SHA-256 `{evidence['sha256']}`\n"
             )
             if args.mode == "rehearse":
                 output.write("\nThe publish job checks draft ownership with its write-scoped token.\n")

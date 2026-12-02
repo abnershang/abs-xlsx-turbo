@@ -18,7 +18,7 @@ The commands format the selected cells and preserve their values and formulas. D
 
 ## Install
 
-The only file Excel needs is `ABS.xlam`. The commands run inside desktop Excel without a web server, a localhost certificate, or a Microsoft developer registration.
+Download the versioned add-in, for example `abs-xlsx-turbo-2026.12.9.xlam`. It runs inside desktop Excel without a web server, a localhost certificate, or a Microsoft developer registration. [Latest private release](https://github.com/abnershang/abs-xlsx-turbo/releases/latest)
 
 1. Quit Excel. In Finder, press **Command + Shift + G** and paste the folder path below.
 
@@ -26,10 +26,11 @@ The only file Excel needs is `ABS.xlam`. The commands run inside desktop Excel w
    ~/Library/Group Containers/UBF8T346G9.Office/User Content.localized/Startup.localized/Excel
    ```
 
-2. Copy `ABS.xlam` there, then open Excel and create or open a workbook. If Excel asks whether to enable macros for ABS, choose **Enable Macros** for this file.
-3. Look for **ABS** on the **Home** ribbon. Excel loads the add-in for workbooks on this Mac each time it starts.
+2. Copy the downloaded `.xlam` there. For an update, replace the previous ABS add-in so Excel loads only one copy. If your installed file is named `ABS.xlam`, you can keep that name.
+3. Open Excel and create or open a workbook. If Excel asks whether to enable macros for ABS, choose **Enable Macros** for this file.
+4. Look for **ABS** on the **Home** ribbon. Excel loads the add-in for workbooks on this Mac each time it starts.
 
-To uninstall, quit Excel and remove `ABS.xlam` from that folder. To update, quit Excel and replace that file with the new version. [Microsoft’s guide to the Excel startup folder](https://support.microsoft.com/en-us/excel/customize-how-excel-starts-in-excel-for-mac)
+To uninstall, quit Excel and remove the ABS add-in file from that folder. [Microsoft’s guide to the Excel startup folder](https://support.microsoft.com/en-us/excel/customize-how-excel-starts-in-excel-for-mac)
 
 ## Build and check
 
@@ -57,6 +58,6 @@ Release versions use `YYYY.M.PATCH`. Put the version and its release notes at th
 
 In GitHub, open **Actions → Release ABS XLSX Turbo → Run workflow**. Select `main`, enter the changelog version without the `v` prefix, and copy the full commit SHA from the successful validation run. Leave **Publish** unchecked for a rehearsal. This checks the release against GitHub without creating a tag or release.
 
-When ready to distribute that revision, run the workflow again with **Publish** checked. People with access to this private repository can download `ABS.xlam` from **Releases** under the corresponding `vYYYY.M.PATCH` tag. The release notes include the SHA-256 checksum.
+When ready to distribute that revision, run the workflow again with **Publish** checked. The `vYYYY.M.PATCH` release includes one download named `abs-xlsx-turbo-YYYY.M.PATCH.xlam`. The release notes include its SHA-256 checksum.
 
 If publication stops after creating a draft, inspect the error and use **Re-run failed jobs** on that same workflow run. It can resume its own draft and verify an existing upload before publishing.

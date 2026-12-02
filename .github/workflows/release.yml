@@ -62,7 +62,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Recheck the release, verify the uploaded ABS.xlam, and publish the draft
+      - name: Verify the versioned add-in and publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_SHA256: ${{ needs.rehearse.outputs.sha256 }}

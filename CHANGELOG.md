@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.9
+
+- Download the add-in as `abs-xlsx-turbo-2026.12.9.xlam`. The filename now includes the package name and version. It contains the same Excel add-in as v2026.12.8.
+
 ## 2026.12.8
 
 - Ship ABS as a single local Excel add-in for Mac. Excel loads the Home button, ABS ribbon, and nine Control + Shift shortcuts directly from `ABS.xlam`.
