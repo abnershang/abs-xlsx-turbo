@@ -4,14 +4,29 @@ Format selected cells and adjust zoom in desktop Excel for Mac. [**Download the 
 
 ## Install or update
 
-1. Download the versioned `.xlam` under **Assets** on the release page.
-2. Quit Excel. In Finder, press **Command + Shift + G** and open this folder.
+Download the versioned `.xlam` under **Assets** on the release page. Choose one of the two installation methods below.
+
+### From the Developer tab
+
+1. Save the `.xlam` in a folder where you can leave it. In Excel, open **Developer → Excel Add-ins**.
+2. Click **Browse…**, select the downloaded `.xlam`, and click **Open**.
+3. In **Add-ins available**, check the ABS entry and click **OK**. If prompted, enable macros for ABS. The **ABS** tab should appear on the ribbon.
+
+![Excel for Mac showing the Developer tab and the Add-ins dialog with ABS checked, alongside the Browse and OK buttons.](docs/images/excel-add-ins-mac.png)
+
+If **Developer** is hidden, open **Excel → Preferences → Ribbon & Toolbar**, check **Developer** under **Main Tabs**, and click **Save**. [Microsoft’s Developer tab guide](https://support.microsoft.com/en-us/excel/use-the-developer-tab-to-create-or-delete-a-macro-in-excel-for-mac)
+
+To update, uncheck the old ABS entry before browsing to the new file. To disable ABS, uncheck its entry and click **OK**.
+
+### From the Startup folder
+
+1. Quit Excel. In Finder, press **Command + Shift + G** and open this folder.
 
    ```text
    ~/Library/Group Containers/UBF8T346G9.Office/User Content.localized/Startup.localized/Excel
    ```
 
-3. Copy the add-in there, replacing any previous ABS copy. Reopen Excel. If prompted, enable macros for ABS.
+2. Copy the add-in there, replacing any previous ABS copy. Reopen Excel. If prompted, enable macros for ABS.
 
 To uninstall, quit Excel and remove the ABS file from that folder.
 
