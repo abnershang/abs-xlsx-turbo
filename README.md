@@ -50,3 +50,13 @@ uv run --no-project --with oletools==0.60.2 python scripts/verify_vba.py
 ```
 
 The last check compares the VBA embedded in the add-in with the reviewed source. For a quick check in Excel, enter `=1+2` in an unfilled cell. Click **ABS → Fill** once for pale yellow and press **Control + Shift + V** once for pale cyan. Confirm the formula bar still shows `=1+2` and the cell still displays **3**.
+
+## Release on GitHub
+
+Release versions use `YYYY.M.PATCH`. Put the version and its release notes at the top of `CHANGELOG.md`. Push the tested `ABS.xlam` and its matching source to `main`, then wait for **Validate ABS XLSX Turbo** to pass.
+
+In GitHub, open **Actions → Release ABS XLSX Turbo → Run workflow**. Select `main`, enter the changelog version without the `v` prefix, and copy the full commit SHA from the successful validation run. Leave **Publish** unchecked for a rehearsal. This checks the release against GitHub without creating a tag or release.
+
+When ready to distribute that revision, run the workflow again with **Publish** checked. People with access to this private repository can download `ABS.xlam` from **Releases** under the corresponding `vYYYY.M.PATCH` tag. The release notes include the SHA-256 checksum.
+
+If publication stops after creating a draft, inspect the error and use **Re-run failed jobs** on that same workflow run. It can resume its own draft and verify an existing upload before publishing.
