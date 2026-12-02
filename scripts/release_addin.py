@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse or publish the committed native ABS.xlam for the current main commit."""
+"""Build, rehearse, or publish the native add-in for an exact Git commit."""
 
 import argparse
 from hashlib import sha256
@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NATIVE_ASSET = "ABS.xlam"
+BUILD_INPUTS = ("scripts/release_addin.py", "scripts/build_xlam.py", "scripts/verify_vba.py", "native")
 VERSION = re.compile(r"[1-9][0-9]{3}\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[0-2])")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -63,25 +63,43 @@ def git_show(commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT)
 
 
+def require_checkout(commit):
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if head != commit:
+        raise ReleaseError("The checkout must match the exact requested commit")
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", *BUILD_INPUTS],
+        cwd=ROOT, text=True,
+    ).strip()
+    if status:
+        raise ReleaseError(f"Use committed native release inputs. Git reports:\n{status}")
+
+
 def prepare(version, commit, scratch):
     if not VERSION.fullmatch(version):
         raise ReleaseError("Expected a stable YYYY.M.PATCH version without v or zero-padding")
     if not COMMIT.fullmatch(commit):
         raise ReleaseError("Expected a full lowercase 40-character commit SHA")
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if head != commit:
-        raise ReleaseError("The checkout must match the exact requested commit")
+    require_checkout(commit)
 
     notes = release_notes(git_show(commit, "CHANGELOG.md").decode("utf-8"), version)
-    contents = git_show(commit, NATIVE_ASSET)
     asset = scratch / f"abs-xlsx-turbo-{version}.xlam"
-    asset.write_bytes(contents)
-    check = subprocess.run([
-        sys.executable, str(ROOT / "scripts" / "build_xlam.py"),
-        "--template", str(asset), "--check",
+    builder = [sys.executable, str(ROOT / "scripts" / "build_xlam.py")]
+    build = subprocess.run(
+        [*builder, "--output", str(asset)], capture_output=True, text=True, cwd=ROOT, check=False,
+    )
+    if build.returncode:
+        raise ReleaseError(f"The native add-in build failed. {build.stderr.strip() or build.stdout.strip()}")
+    if not asset.is_file():
+        raise ReleaseError(f"The native add-in build did not produce {asset.name}")
+    validation = subprocess.run([
+        *builder, "--template", str(asset), "--check",
     ], capture_output=True, text=True, cwd=ROOT, check=False)
-    if check.returncode:
-        raise ReleaseError(f"Committed {NATIVE_ASSET} failed the native package check: {check.stderr.strip()}")
+    if validation.returncode:
+        detail = validation.stderr.strip() or validation.stdout.strip()
+        raise ReleaseError(f"{asset.name} failed the native package check. {detail}")
+    require_checkout(commit)
+    contents = asset.read_bytes()
     evidence = {
         "version": version,
         "commit": commit,
@@ -221,7 +239,7 @@ def publish(repo, evidence, notes, asset, run_id, expected_sha):
     if not run_id or not RUN_ID.fullmatch(run_id):
         raise ReleaseError("Publication requires an owning GitHub workflow run ID")
     if not DIGEST.fullmatch(expected_sha) or evidence["sha256"] != expected_sha:
-        raise ReleaseError("The committed add-in bytes differ from the read-only rehearsal")
+        raise ReleaseError("The rebuilt add-in bytes differ from the read-only rehearsal")
     gate = check(repo, evidence, notes, run_id)
     prefix = "repos/" + repo
     commit, tag = evidence["commit"], evidence["tag"]

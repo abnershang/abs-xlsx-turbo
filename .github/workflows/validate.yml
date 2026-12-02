@@ -18,10 +18,11 @@ jobs:
           persist-credentials: false
       - name: Check native add-in and packaging
         run: |
-          python3 scripts/build_xlam.py --check
           python3 -m unittest discover -s tests -p 'test_*.py'
-          python3 scripts/build_xlam.py --output "$RUNNER_TEMP/ABS.xlam"
-          cmp ABS.xlam "$RUNNER_TEMP/ABS.xlam"
+          python3 scripts/build_xlam.py
+          python3 scripts/build_xlam.py --check
+          python3 scripts/build_xlam.py --template dist/ABS.xlam --output "$RUNNER_TEMP/rebuilt.xlam"
+          cmp dist/ABS.xlam "$RUNNER_TEMP/rebuilt.xlam"
       - name: Compare embedded macros with source
         run: |
           python3 -m venv "$RUNNER_TEMP/abs-verification"

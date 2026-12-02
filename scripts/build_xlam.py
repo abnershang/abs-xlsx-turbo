@@ -3,10 +3,15 @@
 
 from argparse import ArgumentParser
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path, PurePosixPath
 from posixpath import normpath
+import re
 from stat import S_IMODE
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
 import os
@@ -14,8 +19,10 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = ROOT / "ABS.xlam"
 NATIVE = ROOT / "native"
+DEFAULT_OUTPUT = ROOT / "dist" / "ABS.xlam"
+TEMPLATE_PIN = NATIVE / "template.json"
+RELEASE_DOWNLOADS = "https://github.com/abnershang/abs-xlsx-turbo/releases/download"
 CONTENT_TYPES = "[Content_Types].xml"
 ROOT_RELS = "_rels/.rels"
 WORKBOOK = "xl/workbook.xml"
@@ -49,6 +56,34 @@ SHORTCUTS = {
     "RibbonZoomIn": "K",
     "RibbonZoomOut": "L",
 }
+
+
+class HTTPSOnlyRedirects(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, url):
+        if urlsplit(url).scheme != "https":
+            raise ValueError("The public template download redirected away from HTTPS")
+        return super().redirect_request(request, fp, code, message, headers, url)
+
+
+def download_template():
+    pin = json.loads(TEMPLATE_PIN.read_text(encoding="utf-8"))
+    if not isinstance(pin, dict):
+        raise ValueError("Invalid template pin in native/template.json")
+    tag_name, asset, digest = pin.get("tag"), pin.get("asset"), pin.get("sha256")
+    if (not isinstance(tag_name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", tag_name) or
+            not isinstance(asset, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.xlam", asset) or
+            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise ValueError("Invalid template pin in native/template.json")
+
+    url = f"{RELEASE_DOWNLOADS}/{tag_name}/{asset}"
+    try:
+        with build_opener(HTTPSOnlyRedirects()).open(url, timeout=30) as response:
+            template = response.read()
+    except OSError as error:
+        raise ValueError(f"Cannot download pinned template {tag_name}. Use --template FILE for an offline build") from error
+    if sha256(template).hexdigest() != digest:
+        raise ValueError(f"Pinned template {tag_name}/{asset} did not match its SHA-256")
+    return BytesIO(template)
 
 
 def tag(namespace, local_name):
@@ -223,26 +258,29 @@ def write_package(path, parts):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--template", type=Path, default=CANONICAL, help="Excel-saved input add-in")
-    parser.add_argument("--output", type=Path, help="Output add-in (default: ABS.xlam)")
-    parser.add_argument("--check", action="store_true", help="Validate --template without rewriting it")
+    parser.add_argument("--template", type=Path, help="Local Excel-saved input instead of the pinned public template")
+    parser.add_argument("--output", type=Path, help="Output add-in (default: dist/ABS.xlam)")
+    parser.add_argument("--check", action="store_true", help="Validate dist/ABS.xlam or --template without downloading")
     args = parser.parse_args()
     if args.check and args.output:
         parser.error("--check does not write an output file")
-    output = args.output or CANONICAL
     try:
-        parts = load_parts(args.template)
         if args.check:
+            source = args.template or DEFAULT_OUTPUT
+            parts = load_parts(source)
             vba = validate_ribbon(parts)
-            for part, source in ((RIBBON, "customUI14.xml"), (ICON, "icon.png")):
-                if parts[part] != (NATIVE / source).read_bytes():
-                    raise ValueError(f"Packaged {part} differs from native/{source}")
-            print(f"Checked {args.template}")
+            for part, source_file in ((RIBBON, "customUI14.xml"), (ICON, "icon.png")):
+                if parts[part] != (NATIVE / source_file).read_bytes():
+                    raise ValueError(f"Packaged {part} differs from native/{source_file}")
+            print(f"Checked {source}")
         else:
+            output = args.output or DEFAULT_OUTPUT
+            parts = load_parts(args.template if args.template is not None else download_template())
             packaged = add_ribbon(parts)
             vba = validate_ribbon(packaged)
             if vba != parts[VBA_PROJECT]:
                 raise ValueError("Packaging changed the Excel-saved VBA project")
+            output.parent.mkdir(parents=True, exist_ok=True)
             write_package(output, packaged)
             print(f"Built {output}")
         print(f"VBA SHA-256: {sha256(vba).hexdigest()}")

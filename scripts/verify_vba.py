@@ -84,7 +84,7 @@ def verify(addin, reviewed_source):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--addin", type=Path, default=ROOT / "ABS.xlam")
+    parser.add_argument("--addin", type=Path, default=ROOT / "dist" / "ABS.xlam")
     parser.add_argument("--source", type=Path, default=ROOT / "native" / MODULE_NAME)
     args = parser.parse_args()
     try:

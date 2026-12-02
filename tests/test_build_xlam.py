@@ -1,8 +1,13 @@
+from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
+from io import BytesIO, StringIO
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -98,6 +103,57 @@ class NativePackagingTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("already has a different RibbonX part", result.stderr)
         self.assertFalse(self.output.exists())
+
+    def write_pin(self, digest, tag="v2026.12.9", asset="abs-xlsx-turbo-2026.12.9.xlam"):
+        pin = self.output.with_name("template.json")
+        pin.write_text(json.dumps({
+            "tag": tag,
+            "asset": asset,
+            "sha256": digest,
+        }), encoding="utf-8")
+        return pin
+
+    def test_default_build_reads_verified_public_template(self):
+        content = self.template.read_bytes()
+        pin = self.write_pin(sha256(content).hexdigest(), tag="vba-template-1", asset="ABS.xlam")
+        with (patch.object(xlam, "DEFAULT_OUTPUT", self.output),
+              patch.object(xlam, "TEMPLATE_PIN", pin),
+              patch.object(sys, "argv", ["build_xlam.py"]),
+              patch.object(xlam, "build_opener") as opener,
+              redirect_stdout(StringIO())):
+            opener.return_value.open.return_value = BytesIO(content)
+            self.assertEqual(xlam.main(), 0)
+            opener.return_value.open.assert_called_once_with(
+                "https://github.com/abnershang/abs-xlsx-turbo/releases/download/"
+                "vba-template-1/ABS.xlam",
+                timeout=30,
+            )
+        self.assertEqual(xlam.load_parts(self.output)[xlam.VBA_PROJECT], self.parts[xlam.VBA_PROJECT])
+
+    def test_wrong_pinned_digest_never_reads_archive_or_replaces_output(self):
+        pin = self.write_pin("0" * 64)
+        self.output.write_bytes(b"existing file")
+        with (patch.object(xlam, "DEFAULT_OUTPUT", self.output),
+              patch.object(xlam, "TEMPLATE_PIN", pin),
+              patch.object(sys, "argv", ["build_xlam.py"]),
+              patch.object(xlam, "build_opener") as opener,
+              patch.object(xlam, "load_parts") as load_parts,
+              redirect_stderr(StringIO()) as stderr):
+            opener.return_value.open.return_value = BytesIO(self.template.read_bytes())
+            self.assertEqual(xlam.main(), 1)
+            load_parts.assert_not_called()
+        self.assertIn("did not match its SHA-256", stderr.getvalue())
+        self.assertEqual(self.output.read_bytes(), b"existing file")
+
+    def test_default_check_uses_local_output_without_downloading(self):
+        result = self.run_builder(self.template, "--output", str(self.output))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with (patch.object(xlam, "DEFAULT_OUTPUT", self.output),
+              patch.object(sys, "argv", ["build_xlam.py", "--check"]),
+              patch.object(xlam, "download_template") as download,
+              redirect_stdout(StringIO())):
+            self.assertEqual(xlam.main(), 0)
+            download.assert_not_called()
 
 
 if __name__ == "__main__":

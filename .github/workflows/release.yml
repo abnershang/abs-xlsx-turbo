@@ -42,7 +42,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Check committed ABS.xlam and remote release gates
+      - name: Build the release candidate and check the release gates
         id: release
         env:
           GH_TOKEN: ${{ github.token }}

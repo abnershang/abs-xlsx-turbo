@@ -2,6 +2,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import call, patch
@@ -111,12 +112,21 @@ class ReleaseTests(unittest.TestCase):
     def publish(self):
         return release.publish(REPO, EVIDENCE, NOTES, Path(ASSET), RUN_ID, DIGEST)
 
-    def test_prepare_copies_native_bytes_to_the_versioned_filename(self):
-        native = (release.ROOT / "ABS.xlam").read_bytes()
-        blobs = {"CHANGELOG.md": f"# Changelog\n\n## {VERSION}\n\n{NOTES}\n".encode(), "ABS.xlam": native}
+    def test_prepare_builds_and_checks_the_versioned_candidate(self):
+        native = b"candidate emitted by the native builder"
+        changelog = f"# Changelog\n\n## {VERSION}\n\n{NOTES}\n".encode()
+
+        def native_builder(command, **options):
+            if command[2] == "--output":
+                Path(command[3]).write_bytes(native)
+            else:
+                self.assertEqual(Path(command[3]).read_bytes(), native)
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
         with (TemporaryDirectory() as folder,
-              patch.object(release.subprocess, "check_output", return_value=COMMIT + "\n"),
-              patch.object(release, "git_show", side_effect=lambda commit, path: blobs[path]) as show):
+              patch.object(release.subprocess, "check_output", side_effect=[COMMIT + "\n", "", COMMIT + "\n", ""]) as git,
+              patch.object(release.subprocess, "run", side_effect=native_builder) as builder,
+              patch.object(release, "git_show", return_value=changelog) as show):
             evidence, notes, asset = release.prepare(VERSION, COMMIT, Path(folder))
             self.assertEqual(asset, Path(folder) / ASSET)
             self.assertEqual(asset.read_bytes(), native)
@@ -124,7 +134,57 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(evidence["size"], len(native))
             self.assertEqual(evidence["sha256"], sha256(native).hexdigest())
             self.assertEqual(notes, NOTES)
-            self.assertEqual(show.call_args_list, [call(COMMIT, "CHANGELOG.md"), call(COMMIT, "ABS.xlam")])
+            show.assert_called_once_with(COMMIT, "CHANGELOG.md")
+            command = [sys.executable, str(release.ROOT / "scripts" / "build_xlam.py")]
+            kwargs = {"capture_output": True, "text": True, "cwd": release.ROOT, "check": False}
+            self.assertEqual(builder.call_args_list, [
+                call([*command, "--output", str(asset)], **kwargs),
+                call([*command, "--template", str(asset), "--check"], **kwargs),
+            ])
+            self.assertEqual(git.call_args_list, [
+                call(["git", "rev-parse", "HEAD"], cwd=release.ROOT, text=True),
+                call(["git", "status", "--porcelain=v1", "--untracked-files=all", "--", *release.BUILD_INPUTS],
+                     cwd=release.ROOT, text=True),
+            ] * 2)
+
+    def test_prepare_rejects_dirty_release_inputs_before_the_builder_runs(self):
+        with (TemporaryDirectory() as folder,
+              patch.object(release.subprocess, "check_output", side_effect=[
+                  COMMIT + "\n", " M native/template.json\n",
+              ]),
+              patch.object(release.subprocess, "run") as builder):
+            with self.assertRaisesRegex(release.ReleaseError, r"native/template\.json"):
+                release.prepare(VERSION, COMMIT, Path(folder))
+            builder.assert_not_called()
+
+    def test_prepare_stops_when_the_native_builder_fails(self):
+        changelog = f"## {VERSION}\n{NOTES}\n".encode()
+        failed = subprocess.CompletedProcess([], 1, stdout="", stderr="Template SHA-256 does not match")
+        with (TemporaryDirectory() as folder,
+              patch.object(release.subprocess, "check_output", side_effect=[COMMIT + "\n", ""]),
+              patch.object(release, "git_show", return_value=changelog),
+              patch.object(release.subprocess, "run", return_value=failed) as builder):
+            with self.assertRaisesRegex(release.ReleaseError, "native add-in build failed.*Template SHA-256"):
+                release.prepare(VERSION, COMMIT, Path(folder))
+            self.assertEqual(builder.call_count, 1)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_prepare_stops_when_the_generated_candidate_fails_validation(self):
+        changelog = f"## {VERSION}\n{NOTES}\n".encode()
+
+        def native_builder(command, **options):
+            if "--output" in command:
+                Path(command[-1]).write_bytes(b"generated but invalid")
+                return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+            return subprocess.CompletedProcess(command, 1, stdout="", stderr="Missing native VBA project")
+
+        with (TemporaryDirectory() as folder,
+              patch.object(release.subprocess, "check_output", side_effect=[COMMIT + "\n", ""]),
+              patch.object(release, "git_show", return_value=changelog),
+              patch.object(release.subprocess, "run", side_effect=native_builder)):
+            with self.assertRaisesRegex(release.ReleaseError, "failed the native package check.*Missing native VBA"):
+                release.prepare(VERSION, COMMIT, Path(folder))
+            self.assertEqual(self.github.writes, [])
 
     def test_reads_only_during_rehearsal_and_requires_latest_main_push_to_pass(self):
         self.assertEqual(self.check()["validation_url"], CHECK_URL)
