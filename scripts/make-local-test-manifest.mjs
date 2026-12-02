@@ -34,7 +34,7 @@ export async function makeLocalTestManifest() {
   const manifest = JSON.parse(await readFile(new URL("../manifest.json", import.meta.url), "utf8"));
   const [extension] = manifest.extensions;
   const [runtime] = extension.runtimes;
-  const [tab] = extension.ribbons[0].tabs;
+  const tabs = extension.ribbons.flatMap(ribbon => ribbon.tabs);
   const origin = new URL(runtime.code.page).origin;
   const actionById = new Map(runtime.actions.map((action) => [action.id, action]));
   const runtimeResource = "Runtime.Url";
@@ -58,22 +58,24 @@ export async function makeLocalTestManifest() {
 
   function ribbonButton(control) {
     const labelId = `${control.id}.Label`;
+    const titleId = control.supertip.title === control.label ? labelId : `${control.id}.Title`;
     const tipId = `${control.id}.Tip`;
     const action = actionById.get(control.actionId);
     shortStrings.set(labelId, control.label);
+    shortStrings.set(titleId, control.supertip.title);
     longStrings.set(tipId, control.supertip.description);
     const markup = action.type === "openPage"
       ? `<Action xsi:type="ShowTaskpane"><SourceLocation resid="${runtimeResource}"/></Action>`
       : `<Action xsi:type="ExecuteFunction"><FunctionName>${xml(action.id)}</FunctionName></Action>`;
     return `<Control xsi:type="Button" id="${xml(control.id)}">
       <Label resid="${xml(labelId)}"/>
-      <Supertip><Title resid="${xml(labelId)}"/><Description resid="${xml(tipId)}"/></Supertip>
+      <Supertip><Title resid="${xml(titleId)}"/><Description resid="${xml(tipId)}"/></Supertip>
       ${iconBlock(control.icons)}
       ${markup}
     </Control>`;
   }
 
-  const groups = tab.groups.map((group) => {
+  function ribbonGroup(group) {
     const labelId = `${group.id}.Label`;
     shortStrings.set(labelId, group.label);
     return `<Group id="${xml(group.id)}">
@@ -81,9 +83,21 @@ export async function makeLocalTestManifest() {
       ${iconBlock(group.icons)}
       ${group.controls.map(ribbonButton).join("\n")}
     </Group>`;
+  }
+
+  // Microsoft requires built-in and custom tabs in separate extension points.
+  const commandSurfaces = tabs.map(tab => {
+    const groups = tab.groups.map(ribbonGroup).join("\n");
+    let markup;
+    if (tab.builtInTabId) {
+      markup = `<OfficeTab id="${xml(tab.builtInTabId)}">${groups}</OfficeTab>`;
+    } else {
+      const label = `${tab.id}.Label`;
+      shortStrings.set(label, tab.label);
+      markup = `<CustomTab id="${xml(tab.id)}">${groups}<Label resid="${xml(label)}"/></CustomTab>`;
+    }
+    return `<ExtensionPoint xsi:type="PrimaryCommandSurface">${markup}</ExtensionPoint>`;
   });
-  const tabLabel = `${tab.id}.Label`;
-  shortStrings.set(tabLabel, tab.label);
 
   function resources(elementName, entries) {
     return Array.from(entries, ([id, value]) =>
@@ -94,8 +108,9 @@ export async function makeLocalTestManifest() {
   const requirements = extension.requirements.capabilities.map(({ name, minVersion }) =>
     `<Set Name="${xml(name)}" MinVersion="${xml(minVersion)}"/>`,
   ).join("");
-  const icon32 = tab.groups[0].icons.find(({ size }) => size === 32).url;
-  const icon80 = tab.groups[0].icons.find(({ size }) => size === 80).url;
+  const catalogIcons = tabs.find(tab => tab.id).groups[0].icons;
+  const icon32 = catalogIcons.find(({ size }) => size === 32).url;
+  const icon80 = catalogIcons.find(({ size }) => size === 80).url;
   const packageName = `${manifest.name.short} (Local Test)`;
   const shortcuts = extension.keyboardShortcuts.flatMap((section) => section.shortcuts);
   const mapping = {
@@ -131,12 +146,7 @@ ${ownerMarker}
         <Runtimes><Runtime resid="${runtimeResource}" lifetime="${xml(runtime.lifetime)}"/></Runtimes>
         <DesktopFormFactor>
           <FunctionFile resid="${runtimeResource}"/>
-          <ExtensionPoint xsi:type="PrimaryCommandSurface">
-            <CustomTab id="${xml(tab.id)}">
-              ${groups.join("\n")}
-              <Label resid="${xml(tabLabel)}"/>
-            </CustomTab>
-          </ExtensionPoint>
+          ${commandSurfaces.join("\n")}
         </DesktopFormFactor>
       </Host>
     </Hosts>

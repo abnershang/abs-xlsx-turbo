@@ -10,7 +10,7 @@ const ribbonActions: Record<FormatCommand, string> = {
 };
 const extension = manifest.extensions[0];
 const shortcuts = extension.keyboardShortcuts[0].shortcuts;
-const buttons = extension.ribbons[0].tabs[0].groups.flatMap(group => group.controls);
+const buttons = extension.ribbons[0].tabs.flatMap(tab => tab.groups.flatMap(group => group.controls));
 const shortcutList = document.querySelector<HTMLDListElement>("#shortcuts")!;
 const commandError = document.querySelector<HTMLParagraphElement>("#command-error")!;
 const version = document.querySelector<HTMLParagraphElement>("#version")!;
@@ -84,6 +84,14 @@ const detail = document.getElementById(location.hash.slice(1));
 if (detail instanceof HTMLDetailsElement) detail.open = true;
 
 if (typeof Office !== "undefined") {
+  // A Home ribbon command also activates the shared runtime for this workbook.
+  Office.actions.associate("openAbsHome", async (event: Office.AddinCommands.Event) => {
+    try {
+      await Office.addin.showAsTaskpane();
+    } finally {
+      event.completed();
+    }
+  });
   for (const { actionId } of shortcuts) {
     if (!isCommand(actionId)) continue;
     Office.actions.associate(actionId, () => enqueue(actionId));

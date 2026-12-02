@@ -1,6 +1,6 @@
 # ABS XLSX Turbo
 
-Use the **ABS** ribbon tab in Excel to cycle cell formatting, adjust displayed decimals, or change desktop zoom. **About** shows the keyboard shortcuts, including overrides reported by Excel. The commands work with the pane closed.
+Click **Home → ABS** to open the shortcut pane. Use the **ABS** ribbon tab to cycle cell formatting, adjust displayed decimals, or change desktop zoom. Formatting commands work with the pane closed.
 
 ## Run on your Mac
 
@@ -8,9 +8,11 @@ Use Microsoft 365 Excel for Mac 16.103 or later for the unified manifest, and No
 
 1. Run `npm ci`.
 2. Run `npm run certs:verify`. If this checkout needs a certificate, run `npm run certs:install` and approve the macOS trust prompt. The certificate is valid for 30 days and trusted for SSL on localhost in your user keychain. To renew, run `npm run certs:remove` and then `npm run certs:install`. Alternatively, supply your own trusted localhost certificate and matching key in `ABS_TLS_CERT` and `ABS_TLS_KEY`.
-3. Run `npm run sideload:local`, then `npm start`. Keep the HTTPS server running while using the local add-in.
-4. Restart Excel, open a disposable workbook, and select **Home → Add-ins → ABS XLSX Turbo (Local Test)**. Close the task pane and select **ABS → Fill** on a cell containing `=1+2`. The first click should turn an unfilled cell pale yellow. The Fill shortcut should turn it pale cyan and the cell should still display 3.
-5. The local developer entry stays in **Home → Add-ins** after restarting Excel. Select it again if the ABS tab is hidden. To uninstall, close the test workbook, run `npm run unsideload:local`, and stop the server with Control+C. Use `npm run certs:remove` to remove the checkout's certificate and key.
+3. Run `npm run sideload:local`, then `npm run startup:install`. Run `npm start` and keep the HTTPS server running while using the add-in.
+4. Fully quit and reopen Excel. Open a workbook and click **ABS** on the **Home** tab. To check formatting, close the pane and enter `=1+2` in an unfilled cell in a disposable workbook. Press **Control + Shift + V** once for pale yellow and again for pale cyan. The cell should still display 3.
+5. To turn off automatic loading, quit Excel and run `npm run startup:remove`. You can still activate ABS through **Home → Add-ins → ABS XLSX Turbo (Local Test)**. To uninstall the local add-in and startup workbook together, quit Excel and run `npm run unsideload:local`. Stop the server with Control+C. Use `npm run certs:remove` to remove the checkout’s certificate and key.
+
+**How the Home button appears at startup.** The startup installer adds a hidden, blank, macro-free workbook named `ABS XLSX Turbo Startup.xlsx` to Excel’s per-user Startup folder. It asks Excel to load the local Office.js add-in in the background. Your workbooks can then use the Home button without embedding the add-in in each file. Run the sideload and startup install commands again after updating the manifest.
 
 **How local testing works.** Excel's on-disk developer catalog uses an add-in-only XML manifest. The local command generates that test manifest and its shortcut mappings from `manifest.json`, with a separate test ID. It loads the same JavaScript, icons, actions, and task pane as the unified package. No developer account is needed for this route. Microsoft's sideload for the unified ZIP requires an account registration. [Mac developer catalog](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-an-office-add-in-on-mac) · [Unified package sideloading](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-add-in-with-unified-manifest)
 
@@ -46,6 +48,6 @@ On Mac, hold **Control + Shift** and press **T** for text (font) color, **V** fo
 
 If Excel asks which command to run, select the named **ABS XLSX Turbo** action and click **OK**. Excel remembers the choice. For example, selecting **Fill** assigns Control + Shift + V to ABS. See **ABS → About** for your active shortcuts.
 
-After updating the local add-in, fully quit and reopen Excel to load the new bindings. If the first shortcut in a fresh workbook shows “This add-in is no longer available,” dismiss it and use the intended command from the **ABS** ribbon once. You can then continue with the task pane closed.
+After updating the local add-in, fully quit and reopen Excel to load the new bindings. If you use a shortcut before activating ABS and Excel says “This add-in is no longer available,” dismiss the message, click **Home → ABS**, close the pane, and retry the shortcut.
 
 Number and decimal formatting currently accept up to 100,000 selected cells on desktop and 4,000 on the web.

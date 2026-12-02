@@ -6,7 +6,8 @@ const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
 const [extension] = manifest.extensions;
 const [runtime] = extension.runtimes;
-const [tab] = extension.ribbons[0].tabs;
+const tabs = extension.ribbons[0].tabs;
+const [tab, homeTab] = tabs;
 const controls = tab.groups.flatMap(({ controls }) => controls);
 const shortcuts = extension.keyboardShortcuts.flatMap(({ shortcuts }) => shortcuts);
 const actions = new Map(runtime.actions.map((action) => [action.id, action]));
@@ -16,6 +17,7 @@ test("the workbook ribbon and shortcuts target the same shared runtime", () => {
   assert.deepEqual(extension.requirements.scopes, ["workbook"]);
   assert.equal(extension.runtimes.length, 1);
   assert.equal(runtime.lifetime, "long");
+  assert.equal(tab.id, "absTab");
   assert.equal(tab.label, "ABS");
   assert.equal(actions.size, runtime.actions.length);
 
@@ -40,6 +42,23 @@ test("the workbook ribbon and shortcuts target the same shared runtime", () => {
     assert.equal(actions.get(control.actionId)?.type, "executeFunction");
   }
   assert.equal(new Set(shortcuts.map(({ key }) => key.mac)).size, shortcuts.length);
+});
+
+test("the Excel Home tab activates the shared runtime's launcher", () => {
+  assert.equal(tabs.length, 2);
+  assert.equal(homeTab.builtInTabId, "TabHome");
+  assert.equal(homeTab.groups.length, 1);
+  const [group] = homeTab.groups;
+  assert.equal(group.label, "ABS");
+  assert.equal(group.controls.length, 1);
+  const [button] = group.controls;
+  assert.equal(button.id, "ABS.Home.Open");
+  assert.equal(button.type, "button");
+  assert.equal(button.label, "ABS");
+  assert.equal(button.actionId, "openAbsHome");
+  assert.equal(actions.get(button.actionId)?.type, "executeFunction");
+  assert.match(button.supertip.title, /Open ABS/);
+  assert.match(button.supertip.description, /shortcuts/i);
 });
 
 test("Mac shortcuts use Control and Shift with the expected keys and tooltips", () => {
@@ -73,7 +92,8 @@ test("the app package and ribbon reference real PNGs at Microsoft's required siz
   assertSquarePng(manifest.icons.outline, 32);
 
   const page = new URL(runtime.code.page);
-  for (const { icons } of [...tab.groups, ...controls]) {
+  const groups = tabs.flatMap(({ groups }) => groups);
+  for (const { icons } of groups.flatMap((group) => [group, ...group.controls])) {
     assert.deepEqual(icons.map(({ size }) => size), [16, 32, 80]);
     for (const { size, url } of icons) {
       const icon = new URL(url);

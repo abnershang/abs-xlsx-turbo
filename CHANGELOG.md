@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.7
+
+- Add an ABS button to Excel’s Home ribbon that opens the shortcut pane in one click.
+- Load ABS for the Excel session using a hidden, macro-free local startup workbook.
+
 ## 2026.12.5
 
 - All nine Mac shortcuts now use Control + Shift. When Excel offers a choice, selecting the ABS action assigns that shortcut to the add-in.

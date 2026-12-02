@@ -203,6 +203,15 @@ test("A failed ribbon action completes once and the following shortcut still run
   assert.deepEqual(runtime.writes, ["#FFFF99"]);
 });
 
+test("Home opens the shortcut pane without altering any cells", async () => {
+  const runtime = createRuntime();
+  let completions = 0;
+  await runtime.handlers.get("openAbsHome")({ completed: () => { completions++; } });
+  assert.equal(completions, 1);
+  assert.equal(runtime.paneOpens, 1);
+  assert.deepEqual(runtime.writes, []);
+});
+
 test("About shows manifest defaults and refreshes Excel's resolved bindings", async () => {
   const runtime = createRuntime();
   const extension = manifest.extensions[0];

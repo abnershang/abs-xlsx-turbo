@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
   "manifestVersion": "1.25",
   "id": "bdea580f-c5aa-449a-ae83-83f5d9013ec6",
-  "version": "2026.12.5",
+  "version": "2026.12.7",
   "name": {
     "short": "ABS XLSX Turbo",
     "full": "ABS XLSX Turbo for Excel"
@@ -89,6 +89,7 @@
             {"id": "ribbonDecimalDown", "type": "executeFunction"},
             {"id": "ribbonZoomIn", "type": "executeFunction"},
             {"id": "ribbonZoomOut", "type": "executeFunction"},
+            {"id": "openAbsHome", "type": "executeFunction"},
             {"id": "about", "type": "openPage"}
           ]
         }
@@ -294,6 +295,37 @@
                         "description": "See the shortcut keys and add-in details."
                       },
                       "actionId": "about"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "builtInTabId": "TabHome",
+              "groups": [
+                {
+                  "id": "absHome",
+                  "label": "ABS",
+                  "icons": [
+                    {"size": 16, "url": "https://localhost:3000/assets/ribbon/abs-16.png"},
+                    {"size": 32, "url": "https://localhost:3000/assets/ribbon/abs-32.png"},
+                    {"size": 80, "url": "https://localhost:3000/assets/ribbon/abs-80.png"}
+                  ],
+                  "controls": [
+                    {
+                      "id": "ABS.Home.Open",
+                      "type": "button",
+                      "label": "ABS",
+                      "icons": [
+                        {"size": 16, "url": "https://localhost:3000/assets/ribbon/abs-16.png"},
+                        {"size": 32, "url": "https://localhost:3000/assets/ribbon/abs-32.png"},
+                        {"size": 80, "url": "https://localhost:3000/assets/ribbon/abs-80.png"}
+                      ],
+                      "supertip": {
+                        "title": "Open ABS XLSX Turbo",
+                        "description": "Open ABS XLSX Turbo and see your formatting shortcuts."
+                      },
+                      "actionId": "openAbsHome"
                     }
                   ]
                 }

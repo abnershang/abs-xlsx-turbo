@@ -79,6 +79,33 @@ test("an upgrade gives Excel a new shortcut URL and preserves the installed add-
   }
 });
 
+test("generates separate Home and ABS ribbon extension points in the same runtime", async (t) => {
+  const { clone, folder } = await testCatalog(t);
+  const owner = await clone("owner");
+  const xml = await readFile(await owner.updateLocalManifest("add", folder), "utf8");
+  const surfaces = Array.from(
+    xml.matchAll(/<ExtensionPoint xsi:type="PrimaryCommandSurface">\s*([\s\S]*?)<\/ExtensionPoint>/g),
+    ([, body]) => body,
+  );
+  assert.equal(surfaces.length, 2);
+  const custom = surfaces.find(body => body.startsWith('<CustomTab id="absTab">'));
+  const home = surfaces.find(body => body.startsWith('<OfficeTab id="TabHome">'));
+  assert.ok(custom && home);
+  assert.doesNotMatch(custom, /<OfficeTab/);
+  assert.doesNotMatch(home, /<CustomTab/);
+  assert.match(custom, /<FunctionName>ribbonFill<\/FunctionName>/);
+  assert.match(home, /<Group id="absHome">/);
+  assert.match(home, /<Control xsi:type="Button" id="ABS\.Home\.Open">/);
+  assert.match(home, /<Title resid="ABS\.Home\.Open\.Title"\/>/);
+
+  const showPane = /<Action xsi:type="ShowTaskpane"><SourceLocation resid="Runtime\.Url"\/><\/Action>/;
+  assert.match(custom, showPane);
+  assert.match(home, /<Action xsi:type="ExecuteFunction"><FunctionName>openAbsHome<\/FunctionName><\/Action>/);
+  assert.equal((xml.match(/<Runtime resid="Runtime\.Url" lifetime="long"\/>/g) ?? []).length, 1);
+  assert.match(xml, /<bt:String id="ABS\.Home\.Open\.Title" DefaultValue="Open ABS XLSX Turbo"\/>/);
+  assert.doesNotMatch(xml, /<TaskpaneId>/i);
+});
+
 test("an earlier unmarked hard link is migrated only by its originating checkout", async (t) => {
   const { clone, folder } = await testCatalog(t);
   const owner = await clone("owner");

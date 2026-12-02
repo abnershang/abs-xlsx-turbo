@@ -82,7 +82,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const destination = await updateLocalManifest(action, folder);
   if (action === "add") {
     console.log("Local Office.js test add-in linked at", destination);
-    console.log("Restart Excel, open a workbook, and select Home > Add-ins > ABS XLSX Turbo (Local Test).");
+    console.log("Run npm run startup:install to have Excel put ABS on the Home ribbon at startup.");
   } else if (destination) {
     console.log("Removed this checkout’s local manifest link.");
   }
