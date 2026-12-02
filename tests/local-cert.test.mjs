@@ -4,7 +4,7 @@ import { lstat, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createLocalCertificate } from "../scripts/local-cert.mjs";
+import { createLocalCertificate, verifyAfterTrustWrite } from "../scripts/local-cert.mjs";
 
 test("creates a private key and a self-signed leaf limited to localhost", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "abs-local-cert-"));
@@ -31,4 +31,25 @@ test("creates a private key and a self-signed leaf limited to localhost", async 
 
   await assert.rejects(createLocalCertificate(path), { code: "EEXIST" });
   assert.deepEqual(await readFile(join(path, "localhost.crt")), bytes);
+});
+
+test("waits for localhost trust to take effect and stops after it verifies", async () => {
+  let attempts = 0;
+  const waits = [];
+  const result = await verifyAfterTrustWrite(async () => ++attempts === 3, async (ms) => waits.push(ms));
+  assert.equal(result, true);
+  assert.equal(attempts, 3);
+  assert.deepEqual(waits, [250, 750]);
+});
+
+test("bounds localhost trust retries to five seconds of waiting", async () => {
+  let attempts = 0;
+  const waits = [];
+  const result = await verifyAfterTrustWrite(async () => {
+    attempts++;
+    return false;
+  }, async (ms) => waits.push(ms));
+  assert.equal(result, false);
+  assert.equal(attempts, 5);
+  assert.equal(waits.reduce((total, ms) => total + ms, 0), 5000);
 });

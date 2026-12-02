@@ -4,6 +4,7 @@ import { realpathSync } from "node:fs";
 import { chmod, lstat, mkdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -115,6 +116,16 @@ async function trusted(keychain, cert) {
   }
 }
 
+// trustd can briefly return the previous result after security writes trust.
+export async function verifyAfterTrustWrite(check, wait = delay) {
+  if (await check()) return true;
+  for (const milliseconds of [250, 750, 1500, 2500]) {
+    await wait(milliseconds);
+    if (await check()) return true;
+  }
+  return false;
+}
+
 async function manageCertificate(action) {
   if (process.platform !== "darwin") throw new Error("Local certificate trust setup requires macOS.");
   if (!["install", "verify", "remove"].includes(action)) throw new Error("Expected install, verify, or remove.");
@@ -143,13 +154,19 @@ async function manageCertificate(action) {
   if (Date.now() >= Date.parse(owned.certificate.validTo)) {
     throw new Error("The localhost certificate has expired. Run npm run certs:remove and npm run certs:install.");
   }
-  if (action === "install" && !await trusted(loginKeychain, owned.cert)) {
+  const verifyTrust = () => trusted(loginKeychain, owned.cert);
+  let confirmed = await verifyTrust();
+  if (action === "install" && !confirmed) {
     await run("/usr/bin/security", [
       "add-trusted-cert", "-r", "trustRoot", "-p", "ssl", "-s", "localhost",
       "-k", loginKeychain, owned.cert,
     ]);
+    confirmed = await verifyAfterTrustWrite(verifyTrust);
+    if (!confirmed) {
+      throw new Error("macOS accepted the localhost trust update, but SSL verification still fails after five seconds. Run npm run certs:verify.");
+    }
   }
-  if (!await trusted(loginKeychain, owned.cert)) {
+  if (!confirmed) {
     throw new Error("macOS does not trust this certificate for localhost. Run npm run certs:install.");
   }
   console.log("macOS trusts this checkout’s certificate for https://localhost.");
