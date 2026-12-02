@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.2
+
+### Changes
+
+- Port the ABS formatting commands, five-point zoom controls and About pane to a shared TypeScript and Office.js runtime. The distributable uses the Microsoft 365 unified JSON manifest.
+- Generate a local Excel development registration from the same manifest. The local add-in uses HTTPS on loopback and can be tested without a Microsoft 365 developer registration.
+- Preserve Excel's Mac shortcuts and expose the active ABS bindings in About. Numeric formatting preserves the cell's formula or value, including mixed currency and percentage formats.
+
 ## 2026.12.1
 
 ### Highlights

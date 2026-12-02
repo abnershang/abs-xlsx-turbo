@@ -1,0 +1,33 @@
+{
+  "name": "abs-xlsx-turbo",
+  "version": "2026.12.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.*",
+    "validate": "node scripts/validate.mjs",
+    "dev-server": "npm run build && node scripts/serve.mjs",
+    "start": "npm run dev-server",
+    "sideload:local": "node scripts/local-manifest.mjs add",
+    "unsideload:local": "node scripts/local-manifest.mjs remove",
+    "certs:install": "node scripts/local-cert.mjs install",
+    "certs:verify": "node scripts/local-cert.mjs verify",
+    "certs:remove": "node scripts/local-cert.mjs remove"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/office-js": "1.0.618",
+    "adm-zip": "0.6.1",
+    "ajv": "8.18.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "3.0.1",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
