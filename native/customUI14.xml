@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab idMso="TabHome">
+        <group id="absHomeGroup" label="ABS">
+          <button id="absHomeButton" label="ABS" size="large" image="AbsIcon"
+            screentip="Open ABS XLSX Turbo" supertip="See formatting commands and their keyboard shortcuts."
+            onAction="RibbonHome"/>
+        </group>
+      </tab>
+      <tab id="absTab" label="ABS" insertAfterMso="TabHome">
+        <group id="absFormatGroup" label="Format">
+          <button id="absFontButton" label="Font Color" imageMso="FontColorPicker"
+            screentip="Cycle font color" supertip="Control+Shift+T" onAction="RibbonFont"/>
+          <button id="absFillButton" label="Fill" imageMso="ShapeFillColorPicker"
+            screentip="Cycle fill color" supertip="Control+Shift+V" onAction="RibbonFill"/>
+          <button id="absBorderButton" label="Border" imageMso="BordersAll"
+            screentip="Cycle top and right borders" supertip="Control+Shift+R" onAction="RibbonBorder"/>
+          <button id="absNumberButton" label="Number Format" imageMso="NumberFormatGallery"
+            screentip="Cycle number format" supertip="Control+Shift+N" onAction="RibbonNumber"/>
+          <button id="absAlignButton" label="Alignment" imageMso="AlignCenter"
+            screentip="Cycle horizontal alignment" supertip="Control+Shift+M" onAction="RibbonAlign"/>
+        </group>
+        <group id="absDecimalGroup" label="Decimals">
+          <button id="absDecimalUpButton" label="Increase Decimal" imageMso="DecimalsIncrease"
+            screentip="Show one more decimal" supertip="Control+Shift+9" onAction="RibbonDecimalUp"/>
+          <button id="absDecimalDownButton" label="Decrease Decimal" imageMso="DecimalsDecrease"
+            screentip="Show one fewer decimal" supertip="Control+Shift+0" onAction="RibbonDecimalDown"/>
+        </group>
+        <group id="absZoomGroup" label="Zoom">
+          <button id="absZoomInButton" label="Zoom In" imageMso="ZoomIn"
+            screentip="Increase worksheet zoom" supertip="Control+Shift+K" onAction="RibbonZoomIn"/>
+          <button id="absZoomOutButton" label="Zoom Out" imageMso="ZoomOut"
+            screentip="Decrease worksheet zoom" supertip="Control+Shift+L" onAction="RibbonZoomOut"/>
+        </group>
+        <group id="absHelpGroup" label="Help">
+          <button id="absAboutButton" label="About" image="AbsIcon"
+            screentip="About ABS XLSX Turbo" onAction="RibbonHome"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

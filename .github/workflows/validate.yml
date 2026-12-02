@@ -11,17 +11,19 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run validate
-      - run: npm run build
+      - name: Check native add-in and packaging
+        run: |
+          python3 scripts/build_xlam.py --check
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          python3 scripts/build_xlam.py --output "$RUNNER_TEMP/ABS.xlam"
+          cmp ABS.xlam "$RUNNER_TEMP/ABS.xlam"
+      - name: Compare embedded macros with source
+        run: |
+          python3 -m venv "$RUNNER_TEMP/abs-verification"
+          "$RUNNER_TEMP/abs-verification/bin/pip" install oletools==0.60.2
+          "$RUNNER_TEMP/abs-verification/bin/python" scripts/verify_vba.py

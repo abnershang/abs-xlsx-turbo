@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.8
+
+- Ship ABS as a single local Excel add-in for Mac. Excel loads the Home button, ABS ribbon, and nine Control + Shift shortcuts directly from `ABS.xlam`.
+- Replace the web task pane with a native shortcut guide. The existing formatting cycles and five-point zoom controls are available without a localhost server or certificate.
+
 ## 2026.12.7
 
 - Add an ABS button to Excel’s Home ribbon that opens the shortcut pane in one click.
