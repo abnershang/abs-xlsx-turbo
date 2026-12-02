@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.5
+
+- All nine Mac shortcuts now use Control + Shift. When Excel offers a choice, selecting the ABS action assigns that shortcut to the add-in.
+
 ## 2026.12.2
 
 ### Changes

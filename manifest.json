@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
   "manifestVersion": "1.25",
   "id": "bdea580f-c5aa-449a-ae83-83f5d9013ec6",
-  "version": "2026.12.2",
+  "version": "2026.12.5",
   "name": {
     "short": "ABS XLSX Turbo",
     "full": "ABS XLSX Turbo for Excel"
@@ -123,7 +123,7 @@
                       ],
                       "supertip": {
                         "title": "Font Color",
-                        "description": "Cycle the font color. Mac: Control+Option+Shift+F."
+                        "description": "Cycle the font color. Mac: Control+Shift+T."
                       },
                       "actionId": "ribbonFont"
                     },
@@ -138,7 +138,7 @@
                       ],
                       "supertip": {
                         "title": "Fill",
-                        "description": "Cycle the cell fill. Mac: Control+Option+Shift+V."
+                        "description": "Cycle the cell fill. Mac: Control+Shift+V."
                       },
                       "actionId": "ribbonFill"
                     },
@@ -153,7 +153,7 @@
                       ],
                       "supertip": {
                         "title": "Border",
-                        "description": "Cycle top and right borders. Mac: Control+Option+Shift+B."
+                        "description": "Cycle top and right borders. Mac: Control+Shift+R."
                       },
                       "actionId": "ribbonBorder"
                     },
@@ -168,7 +168,7 @@
                       ],
                       "supertip": {
                         "title": "Number Format",
-                        "description": "Cycle number, currency, percentage, and multiple formats. Mac: Control+Option+Shift+N."
+                        "description": "Cycle number, currency, percentage, and multiple formats. Mac: Control+Shift+N."
                       },
                       "actionId": "ribbonNumber"
                     },
@@ -183,7 +183,7 @@
                       ],
                       "supertip": {
                         "title": "Alignment",
-                        "description": "Cycle center across selection, left, right, and general alignment. Mac: Control+Option+Shift+A."
+                        "description": "Cycle center across selection, left, right, and general alignment. Mac: Control+Shift+M."
                       },
                       "actionId": "ribbonAlign"
                     }
@@ -209,7 +209,7 @@
                       ],
                       "supertip": {
                         "title": "Increase Decimal",
-                        "description": "Display one more decimal place. Mac: Control+Option+Shift+9."
+                        "description": "Display one more decimal place. Mac: Control+Shift+9."
                       },
                       "actionId": "ribbonDecimalUp"
                     },
@@ -224,7 +224,7 @@
                       ],
                       "supertip": {
                         "title": "Decrease Decimal",
-                        "description": "Display one fewer decimal place. Mac: Control+Option+Shift+0."
+                        "description": "Display one fewer decimal place. Mac: Control+Shift+0."
                       },
                       "actionId": "ribbonDecimalDown"
                     }
@@ -250,7 +250,7 @@
                       ],
                       "supertip": {
                         "title": "Zoom In",
-                        "description": "Increase desktop Excel zoom by five percentage points. Mac: Control+Option+Shift+K."
+                        "description": "Increase desktop Excel zoom by five percentage points. Mac: Control+Shift+K."
                       },
                       "actionId": "ribbonZoomIn"
                     },
@@ -265,7 +265,7 @@
                       ],
                       "supertip": {
                         "title": "Zoom Out",
-                        "description": "Decrease desktop Excel zoom by five percentage points. Mac: Control+Option+Shift+L."
+                        "description": "Decrease desktop Excel zoom by five percentage points. Mac: Control+Shift+L."
                       },
                       "actionId": "ribbonZoomOut"
                     }
@@ -316,28 +316,28 @@
             {
               "key": {
                 "default": "Ctrl+Shift+C",
-                "mac": "Ctrl+Alt+Shift+F"
+                "mac": "Ctrl+Shift+T"
               },
               "actionId": "font"
             },
             {
               "key": {
                 "default": "Ctrl+Shift+V",
-                "mac": "Ctrl+Alt+Shift+V"
+                "mac": "Ctrl+Shift+V"
               },
               "actionId": "fill"
             },
             {
               "key": {
                 "default": "Ctrl+Shift+B",
-                "mac": "Ctrl+Alt+Shift+B"
+                "mac": "Ctrl+Shift+R"
               },
               "actionId": "border"
             },
             {
               "key": {
                 "default": "Ctrl+Shift+N",
-                "mac": "Ctrl+Alt+Shift+N",
+                "mac": "Ctrl+Shift+N",
                 "web": "Ctrl+Alt+Shift+N"
               },
               "actionId": "number"
@@ -345,35 +345,35 @@
             {
               "key": {
                 "default": "Ctrl+Shift+M",
-                "mac": "Ctrl+Alt+Shift+A"
+                "mac": "Ctrl+Shift+M"
               },
               "actionId": "align"
             },
             {
               "key": {
                 "default": "Ctrl+Alt+Shift+9",
-                "mac": "Ctrl+Alt+Shift+9"
+                "mac": "Ctrl+Shift+9"
               },
               "actionId": "decimalUp"
             },
             {
               "key": {
                 "default": "Ctrl+Alt+Shift+0",
-                "mac": "Ctrl+Alt+Shift+0"
+                "mac": "Ctrl+Shift+0"
               },
               "actionId": "decimalDown"
             },
             {
               "key": {
                 "default": "Ctrl+Shift+K",
-                "mac": "Ctrl+Alt+Shift+K"
+                "mac": "Ctrl+Shift+K"
               },
               "actionId": "zoomIn"
             },
             {
               "key": {
                 "default": "Ctrl+Shift+L",
-                "mac": "Ctrl+Alt+Shift+L"
+                "mac": "Ctrl+Shift+L"
               },
               "actionId": "zoomOut"
             }

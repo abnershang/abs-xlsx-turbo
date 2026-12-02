@@ -42,4 +42,10 @@ For Microsoft's implementation examples, see the [Excel quickstart](https://lear
 
 The manifest owns the ribbon, shortcut defaults and permissions. The shared runtime in `src/main.ts` sends ribbon and keyboard actions through the same queue. `src/formatting.ts` reads and updates the selected Excel ranges. `src/formats.ts` defines the formatting cycles and decimal rules.
 
-On Mac the default shortcuts all use **Control + Option + Shift**. Add **F** for font, **V** for fill, **B** for border, **N** for number format, **A** for alignment, **9 / 0** for more / fewer decimals, or **K / L** for zoom in / out. These bindings keep Excel's Paste and Match Formatting and Filter commands available. Number and decimal formatting currently accept up to 100,000 selected cells on desktop and 4,000 on the web.
+On Mac, hold **Control + Shift** and press **T** for text (font) color, **V** for fill, **R** for borders, **N** for number format, or **M** for alignment. Use **9 / 0** for more / fewer decimals and **K / L** for zoom in / out.
+
+If Excel asks which command to run, select the named **ABS XLSX Turbo** action and click **OK**. Excel remembers the choice. For example, selecting **Fill** assigns Control + Shift + V to ABS. See **ABS → About** for your active shortcuts.
+
+After updating the local add-in, fully quit and reopen Excel to load the new bindings. If the first shortcut in a fresh workbook shows “This add-in is no longer available,” dismiss it and use the intended command from the **ABS** ribbon once. You can then continue with the task pane closed.
+
+Number and decimal formatting currently accept up to 100,000 selected cells on desktop and 4,000 on the web.

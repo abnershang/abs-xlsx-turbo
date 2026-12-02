@@ -63,6 +63,22 @@ test("a clone cannot replace or remove another checkout's local manifest", async
   assert.equal(await readFile(unrelated, "utf8"), "another add-in");
 });
 
+test("an upgrade gives Excel a new shortcut URL and preserves the installed add-in ID", async (t) => {
+  const { clone, folder } = await testCatalog(t);
+  const owner = await clone("owner");
+  const manifestFile = join(owner.checkout, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+  for (const version of ["1.0.0", "1.0.1"]) {
+    await writeFile(manifestFile, JSON.stringify({ ...manifest, version }));
+    const xml = await readFile(await owner.updateLocalManifest("add", folder), "utf8");
+    assert.ok(xml.includes("<Id>3905b8ac-e187-4d33-bba9-4756dc9f3baf</Id>"));
+    assert.ok(xml.includes(`<Version>${version}.0</Version>`));
+    const url = new URL(xml.match(/<ExtendedOverrides Url="([^"]+)"/)[1]);
+    assert.equal(url.pathname, "/shortcuts.json");
+    assert.equal(url.searchParams.get("v"), version);
+  }
+});
+
 test("an earlier unmarked hard link is migrated only by its originating checkout", async (t) => {
   const { clone, folder } = await testCatalog(t);
   const owner = await clone("owner");

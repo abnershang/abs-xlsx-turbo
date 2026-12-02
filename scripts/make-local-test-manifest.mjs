@@ -147,7 +147,7 @@ ${ownerMarker}
       <bt:LongStrings>${resources("String", longStrings)}</bt:LongStrings>
     </Resources>
   </VersionOverrides>
-  <ExtendedOverrides Url="${xml(origin)}/shortcuts.json"/>
+  <ExtendedOverrides Url="${xml(origin)}/shortcuts.json?v=${xml(manifest.version)}"/>
 </OfficeApp>
 `;
 

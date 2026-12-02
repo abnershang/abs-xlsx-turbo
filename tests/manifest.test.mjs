@@ -42,25 +42,21 @@ test("the workbook ribbon and shortcuts target the same shared runtime", () => {
   assert.equal(new Set(shortcuts.map(({ key }) => key.mac)).size, shortcuts.length);
 });
 
-test("Mac letter shortcuts use Option and match their tooltips", () => {
-  const letterBindings = {
-    font: ["C", "F"],
-    fill: ["V", "V"],
-    border: ["B", "B"],
-    number: ["N", "N"],
-    align: ["M", "A"],
-    zoomIn: ["K", "K"],
-    zoomOut: ["L", "L"],
-  };
-  for (const [actionId, [defaultLetter, macLetter]] of Object.entries(letterBindings)) {
-    const key = shortcuts.find((shortcut) => shortcut.actionId === actionId)?.key;
-    assert.equal(key?.mac, "Ctrl+Alt+Shift+" + macLetter);
-    assert.equal(key?.default, "Ctrl+Shift+" + defaultLetter);
-  }
-  assert.equal(shortcuts.find(({ actionId }) => actionId === "number")?.key.web, "Ctrl+Alt+Shift+N");
+test("Mac shortcuts use Control and Shift with the expected keys and tooltips", () => {
+  assert.deepEqual(Object.fromEntries(shortcuts.map(({ actionId, key }) => [actionId, key])), {
+    font: { default: "Ctrl+Shift+C", mac: "Ctrl+Shift+T" },
+    fill: { default: "Ctrl+Shift+V", mac: "Ctrl+Shift+V" },
+    border: { default: "Ctrl+Shift+B", mac: "Ctrl+Shift+R" },
+    number: { default: "Ctrl+Shift+N", mac: "Ctrl+Shift+N", web: "Ctrl+Alt+Shift+N" },
+    align: { default: "Ctrl+Shift+M", mac: "Ctrl+Shift+M" },
+    decimalUp: { default: "Ctrl+Alt+Shift+9", mac: "Ctrl+Shift+9" },
+    decimalDown: { default: "Ctrl+Alt+Shift+0", mac: "Ctrl+Shift+0" },
+    zoomIn: { default: "Ctrl+Shift+K", mac: "Ctrl+Shift+K" },
+    zoomOut: { default: "Ctrl+Shift+L", mac: "Ctrl+Shift+L" },
+  });
   for (const { actionId, key } of shortcuts) {
     const control = controls.find((control) => control.actionId === ribbonAction(actionId));
-    const macKeys = key.mac.replace("Ctrl", "Control").replace("Alt", "Option");
+    const macKeys = key.mac.replace("Ctrl", "Control");
     assert.ok(control?.supertip.description.endsWith(macKeys + "."), actionId);
   }
 });
