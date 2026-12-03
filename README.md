@@ -2,6 +2,13 @@
 
 Cycle through cell formats and adjust zoom with keyboard shortcuts in desktop Excel for Mac. This independent add-in adapts the formatting workflow from Training The Street’s TTS Turbo Macros. [**Download the latest ABS add-in**](https://github.com/abnershang/abs-xlsx-turbo/releases/latest)
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/images/decrease-decimal-compact.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/decrease-decimal.png">
+  <source media="(max-width: 600px)" srcset="docs/images/decrease-decimal-compact.gif">
+  <img src="docs/images/decrease-decimal.gif" width="720" alt="In Excel for Mac, Control + Shift + 0 changes cell B4 from 12.34% to 12.3%. The formula bar shows =B3/B2 throughout.">
+</picture>
+
 Training The Street offers TTS Turbo Macros as a paid subscription on Microsoft Marketplace. If these shortcuts help you build financial models, please consider subscribing to support Training The Street’s years of work teaching Excel and financial modeling. [Subscribe to TTS Turbo Macros](https://marketplace.microsoft.com/en-us/product/saas/trainingthestreetllc1714397318263.ttesturbos_test?tab=Overview)
 
 ## Install or update
