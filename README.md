@@ -13,11 +13,11 @@ Training The Street offers TTS Turbo Macros as a paid subscription on Microsoft 
 
 ## Install or update
 
-Download the versioned `.xlam` under **Assets** on the release page. Choose one of the two installation methods below.
+Download the versioned `.xlam` under **Assets** on the release page. Use one installation method per Mac. If you enable ABS through the Developer tab, installation is complete and you can skip the Startup folder steps.
 
 ### From the Developer tab
 
-1. Save the `.xlam` in a folder where you can leave it. In Excel, open **Developer → Excel Add-ins**.
+1. Save the `.xlam` in a folder where you can leave it. Excel loads it from that location each time it starts. In Excel, open **Developer → Excel Add-ins**.
 2. Click **Browse…**, select the downloaded `.xlam`, and click **Open**.
 3. In **Add-ins available**, check the ABS entry and click **OK**. If prompted, enable macros for ABS. The **ABS** tab should appear on the ribbon.
 
@@ -25,7 +25,12 @@ Download the versioned `.xlam` under **Assets** on the release page. Choose one 
 
 If **Developer** is hidden, open **Excel → Preferences → Ribbon & Toolbar**, check **Developer** under **Main Tabs**, and click **Save**. [Microsoft’s Developer tab guide](https://support.microsoft.com/en-us/excel/use-the-developer-tab-to-create-or-delete-a-macro-in-excel-for-mac)
 
-To update, uncheck the old ABS entry before browsing to the new file. To disable ABS, uncheck its entry and click **OK**.
+**To update**, unload the old version before enabling the new one so its shortcuts register correctly.
+
+1. Open **Developer → Excel Add-ins**, uncheck the old ABS entry, and click **OK**.
+2. Reopen **Excel Add-ins**, click **Browse…**, and open the new `.xlam`. Check the new entry and click **OK**.
+
+To disable ABS, uncheck its entry and click **OK**. If shortcuts stop working after an update, disable the current version this way, then reopen **Excel Add-ins**, check that same entry, and click **OK** again.
 
 ### From the Startup folder
 
@@ -37,7 +42,7 @@ To update, uncheck the old ABS entry before browsing to the new file. To disable
 
 2. Copy the add-in there, replacing any previous ABS copy. Reopen Excel. If prompted, enable macros for ABS.
 
-To uninstall, quit Excel and remove the ABS file from that folder.
+To uninstall or switch to the Developer-tab method, quit Excel and move the ABS file out of the Startup folder.
 
 ## Use ABS
 
