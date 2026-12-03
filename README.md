@@ -52,6 +52,7 @@ Use the **ABS** ribbon tab or hold **Control + Shift** and press a key below. **
 | M | Cycle alignment, including Center Across Selection |
 | 9 / 0 | Show more / fewer decimal places |
 | K / L | Zoom in / out by five percentage points |
+| Z | Hide gridlines on the active worksheet |
 
 Formatting preserves values and formulas. Cycling alignment on an entire merged range also unmerges it.
 

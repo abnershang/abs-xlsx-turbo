@@ -28,11 +28,13 @@
           <button id="absDecimalDownButton" label="Decrease Decimal" imageMso="DecimalsDecrease"
             screentip="Show one fewer decimal" supertip="Control+Shift+0" onAction="RibbonDecimalDown"/>
         </group>
-        <group id="absZoomGroup" label="Zoom">
+        <group id="absViewGroup" label="View">
           <button id="absZoomInButton" label="Zoom In" imageMso="ZoomIn"
             screentip="Increase worksheet zoom" supertip="Control+Shift+K" onAction="RibbonZoomIn"/>
           <button id="absZoomOutButton" label="Zoom Out" imageMso="ZoomOut"
             screentip="Decrease worksheet zoom" supertip="Control+Shift+L" onAction="RibbonZoomOut"/>
+          <button id="absHideGridlinesButton" label="Hide Gridlines" imageMso="ViewGridlines"
+            screentip="Hide worksheet gridlines" supertip="Control+Shift+Z" onAction="RibbonHideGridlines"/>
         </group>
         <group id="absHelpGroup" label="Help">
           <button id="absAboutButton" label="About" image="AbsIcon"
