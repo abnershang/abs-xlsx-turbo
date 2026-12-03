@@ -47,6 +47,7 @@ CFB_HEADER = bytes.fromhex("D0 CF 11 E0 A1 B1 1A E1")
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 SHORTCUTS = {
     "RibbonFont": "T",
+    "RibbonAutoFont": "A",
     "RibbonFill": "V",
     "RibbonBorder": "R",
     "RibbonNumber": "N",

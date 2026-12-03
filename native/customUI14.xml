@@ -13,6 +13,8 @@
         <group id="absFormatGroup" label="Format">
           <button id="absFontButton" label="Font Color" imageMso="FontColorPicker"
             screentip="Cycle font color" supertip="Control+Shift+T" onAction="RibbonFont"/>
+          <button id="absAutoFontButton" label="Auto Font Color" imageMso="FontColorPicker"
+            screentip="Color inputs blue, formulas black, sheet links green and workbook links red" supertip="Control+Shift+A" onAction="RibbonAutoFont"/>
           <button id="absFillButton" label="Fill" imageMso="ShapeFillColorPicker"
             screentip="Cycle fill color" supertip="Control+Shift+V" onAction="RibbonFill"/>
           <button id="absBorderButton" label="Border" imageMso="BordersAll"

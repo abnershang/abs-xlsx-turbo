@@ -13,6 +13,7 @@ Private Const ZOOM_STEP As Long = 5
 
 Private Enum AbsCommand
     FormatFont
+    AutoColorFont
     FormatFill
     FormatBorder
     FormatNumber
@@ -33,7 +34,8 @@ Public Sub Auto_Close()
 End Sub
 
 Private Function AbsBindings() As Variant
-    AbsBindings = Array(Array("t", "AbsFont"), Array("v", "AbsFill"), _
+    AbsBindings = Array(Array("t", "AbsFont"), Array("a", "AbsAutoFont"), _
+        Array("v", "AbsFill"), _
         Array("r", "AbsBorder"), Array("n", "AbsNumber"), Array("m", "AbsAlign"), _
         Array("9", "AbsDecimalUp"), Array("0", "AbsDecimalDown"), _
         Array("k", "AbsZoomIn"), Array("l", "AbsZoomOut"), Array("z", "AbsHideGridlines"))
@@ -58,7 +60,8 @@ End Sub
 Public Sub RibbonHome(ByVal control As IRibbonControl)
     MsgBox "Select cells and use the ABS ribbon or these Control + Shift shortcuts:" & _
         vbCrLf & vbCrLf & _
-        "T  Font color" & vbCrLf & "V  Fill" & vbCrLf & _
+        "T  Cycle font color" & vbCrLf & "A  Auto font color" & vbCrLf & _
+        "V  Fill" & vbCrLf & _
         "R  Border" & vbCrLf & "N  Number format" & vbCrLf & _
         "M  Alignment" & vbCrLf & "9  Increase decimal" & vbCrLf & _
         "0  Decrease decimal" & vbCrLf & "K  Zoom in" & vbCrLf & _
@@ -67,6 +70,10 @@ End Sub
 
 Public Sub RibbonFont(ByVal control As IRibbonControl)
     AbsFont
+End Sub
+
+Public Sub RibbonAutoFont(ByVal control As IRibbonControl)
+    AbsAutoFont
 End Sub
 
 Public Sub RibbonFill(ByVal control As IRibbonControl)
@@ -107,6 +114,10 @@ End Sub
 
 Public Sub AbsFont()
     ApplyCommand FormatFont
+End Sub
+
+Public Sub AbsAutoFont()
+    ApplyCommand AutoColorFont
 End Sub
 
 Public Sub AbsFill()
@@ -179,6 +190,7 @@ Private Sub ApplyCommand(ByVal command As AbsCommand)
     For Each area In selected.Areas
         Select Case command
             Case FormatFont: CycleFont area
+            Case AutoColorFont: ColorByContent area
             Case FormatFill: CycleFill area
             Case FormatBorder: CycleBorder area
             Case FormatNumber: CycleNumber area
@@ -203,6 +215,83 @@ Private Sub CycleFont(ByVal area As Range)
         End Select
     End With
 End Sub
+
+Private Sub ColorByContent(ByVal area As Range)
+    Dim inputs As Range
+    Dim formulas As Range
+    Dim cell As Range
+
+    ' SpecialCells raises error 1004 for no matches and can expand a single cell.
+    If area.CountLarge = 1 Then
+        If area.HasFormula Then
+            Set formulas = area
+        ElseIf Application.WorksheetFunction.IsNumber(area.Value2) Then
+            Set inputs = area
+        End If
+    Else
+        On Error Resume Next
+        Set inputs = area.SpecialCells(xlCellTypeConstants, xlNumbers)
+        Set formulas = area.SpecialCells(xlCellTypeFormulas)
+        On Error GoTo 0
+    End If
+
+    If Not inputs Is Nothing Then inputs.Font.Color = RGB(0, 0, 255)
+    If formulas Is Nothing Then Exit Sub
+    For Each cell In formulas.Cells
+        cell.Font.Color = FormulaFontColor(cell.Formula)
+    Next cell
+End Sub
+
+Private Function FormulaFontColor(ByVal formula As String) As Long
+    Dim i As Long
+    Dim ch As String
+    Dim inText As Boolean
+    Dim inSheetName As Boolean
+    Dim brackets As Long
+    Dim hasBook As Boolean
+    Dim errorEnd As Long
+
+    FormulaFontColor = RGB(0, 0, 0)
+    ' Only a reference ending in ! counts. Ignore strings and structured references.
+    For i = 1 To Len(formula)
+        ch = Mid$(formula, i, 1)
+        If inText Then
+            If ch = """" Then inText = False
+        ElseIf inSheetName Then
+            If ch = "'" Then inSheetName = False
+            If ch = "[" Then hasBook = True
+        ElseIf brackets > 0 Then
+            Select Case ch
+                Case "'": i = i + 1
+                Case "[": brackets = brackets + 1
+                Case "]": brackets = brackets - 1
+            End Select
+        Else
+            Select Case ch
+                Case """": inText = True
+                Case "'": inSheetName = True
+                Case "["
+                    brackets = 1
+                    hasBook = True
+                Case "#"
+                    ' Error literals such as #REF! and #DIV/0! are not sheet links.
+                    errorEnd = i + 1
+                    Do While Mid$(formula, errorEnd, 1) Like "[A-Z0-9/]"
+                        errorEnd = errorEnd + 1
+                    Loop
+                    If Mid$(formula, errorEnd, 1) = "!" Then i = errorEnd
+                Case "!"
+                    If hasBook Then
+                        FormulaFontColor = RGB(255, 0, 0)
+                        Exit Function
+                    End If
+                    FormulaFontColor = RGB(0, 128, 0)
+                Case " ", "+", "-", "*", "/", "^", "&", "=", "<", ">", ",", ";", "(", ")", ":"
+                    hasBook = False
+            End Select
+        End If
+    Next i
+End Function
 
 Private Sub CycleFill(ByVal area As Range)
     Dim nextColor As Long
