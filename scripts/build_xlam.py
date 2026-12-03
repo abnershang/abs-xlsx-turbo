@@ -55,6 +55,7 @@ SHORTCUTS = {
     "RibbonDecimalDown": "0",
     "RibbonZoomIn": "K",
     "RibbonZoomOut": "L",
+    "RibbonHideGridlines": "Z",
 }
 
 

@@ -21,6 +21,7 @@ Private Enum AbsCommand
     DecreaseDecimals
     IncreaseZoom
     DecreaseZoom
+    HideGridlines
 End Enum
 
 Public Sub Auto_Open()
@@ -35,7 +36,7 @@ Private Function AbsBindings() As Variant
     AbsBindings = Array(Array("t", "AbsFont"), Array("v", "AbsFill"), _
         Array("r", "AbsBorder"), Array("n", "AbsNumber"), Array("m", "AbsAlign"), _
         Array("9", "AbsDecimalUp"), Array("0", "AbsDecimalDown"), _
-        Array("k", "AbsZoomIn"), Array("l", "AbsZoomOut"))
+        Array("k", "AbsZoomIn"), Array("l", "AbsZoomOut"), Array("z", "AbsHideGridlines"))
 End Function
 
 Public Sub RegisterAbsKeys()
@@ -61,7 +62,7 @@ Public Sub RibbonHome(ByVal control As IRibbonControl)
         "R  Border" & vbCrLf & "N  Number format" & vbCrLf & _
         "M  Alignment" & vbCrLf & "9  Increase decimal" & vbCrLf & _
         "0  Decrease decimal" & vbCrLf & "K  Zoom in" & vbCrLf & _
-        "L  Zoom out", vbInformation, ADDIN_TITLE
+        "L  Zoom out" & vbCrLf & "Z  Hide gridlines", vbInformation, ADDIN_TITLE
 End Sub
 
 Public Sub RibbonFont(ByVal control As IRibbonControl)
@@ -100,6 +101,10 @@ Public Sub RibbonZoomOut(ByVal control As IRibbonControl)
     AbsZoomOut
 End Sub
 
+Public Sub RibbonHideGridlines(ByVal control As IRibbonControl)
+    AbsHideGridlines
+End Sub
+
 Public Sub AbsFont()
     ApplyCommand FormatFont
 End Sub
@@ -136,12 +141,23 @@ Public Sub AbsZoomOut()
     ApplyCommand DecreaseZoom
 End Sub
 
+Public Sub AbsHideGridlines()
+    ApplyCommand HideGridlines
+End Sub
+
 Private Sub ApplyCommand(ByVal command As AbsCommand)
     On Error GoTo Failed
-    If command = IncreaseZoom Or command = DecreaseZoom Then
-        ChangeZoom command = IncreaseZoom
-        Exit Sub
-    End If
+    Dim window As Window
+    Select Case command
+        Case IncreaseZoom, DecreaseZoom
+            ChangeZoom command = IncreaseZoom
+            Exit Sub
+        Case HideGridlines
+            Set window = Application.ActiveWindow
+            If window Is Nothing Then Exit Sub
+            If TypeOf window.ActiveSheet Is Excel.Worksheet Then window.DisplayGridlines = False
+            Exit Sub
+    End Select
 
     Dim currentSelection As Object
     Dim selected As Range

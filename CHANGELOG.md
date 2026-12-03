@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.10
+
+- Press **Ctrl+Shift+Z** or choose **ABS → View → Hide Gridlines** to hide gridlines on the active worksheet. Pressing the shortcut again keeps them hidden.
+
 ## 2026.12.9
 
 - Download the add-in as `abs-xlsx-turbo-2026.12.9.xlam`. The filename now includes the package name and version. It contains the same Excel add-in as v2026.12.8.
