@@ -26,9 +26,9 @@
         </group>
         <group id="absDecimalGroup" label="Decimals">
           <button id="absDecimalUpButton" label="Increase Decimal" imageMso="DecimalsIncrease"
-            screentip="Show one more decimal" supertip="Control+Shift+9" onAction="RibbonDecimalUp"/>
+            screentip="Show one more decimal" supertip="Control+Shift+Period" onAction="RibbonDecimalUp"/>
           <button id="absDecimalDownButton" label="Decrease Decimal" imageMso="DecimalsDecrease"
-            screentip="Show one fewer decimal" supertip="Control+Shift+0" onAction="RibbonDecimalDown"/>
+            screentip="Show one fewer decimal" supertip="Control+Shift+Comma" onAction="RibbonDecimalDown"/>
         </group>
         <group id="absViewGroup" label="View">
           <button id="absZoomInButton" label="Zoom In" imageMso="ZoomIn"

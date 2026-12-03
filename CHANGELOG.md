@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.12
+
+- Press **Ctrl+Shift+Period** to show more decimal places and **Ctrl+Shift+Comma** to show fewer. Ctrl+Shift+9 and Ctrl+Shift+0 are available for Excel’s Unhide Rows and Unhide Columns commands.
+
 ## 2026.12.11
 
 - Press **Ctrl+Shift+A** or choose **ABS → Auto Font Color** to color selected cells. Numeric inputs turn blue, formulas black, sheet links green, and workbook links red. Workbook links take priority. Text labels and blanks keep their colors.

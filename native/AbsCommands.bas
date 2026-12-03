@@ -37,7 +37,7 @@ Private Function AbsBindings() As Variant
     AbsBindings = Array(Array("t", "AbsFont"), Array("a", "AbsAutoFont"), _
         Array("v", "AbsFill"), _
         Array("r", "AbsBorder"), Array("n", "AbsNumber"), Array("m", "AbsAlign"), _
-        Array("9", "AbsDecimalUp"), Array("0", "AbsDecimalDown"), _
+        Array(".", "AbsDecimalUp"), Array(",", "AbsDecimalDown"), _
         Array("k", "AbsZoomIn"), Array("l", "AbsZoomOut"), Array("z", "AbsHideGridlines"))
 End Function
 
@@ -63,8 +63,8 @@ Public Sub RibbonHome(ByVal control As IRibbonControl)
         "T  Cycle font color" & vbCrLf & "A  Auto font color" & vbCrLf & _
         "V  Fill" & vbCrLf & _
         "R  Border" & vbCrLf & "N  Number format" & vbCrLf & _
-        "M  Alignment" & vbCrLf & "9  Increase decimal" & vbCrLf & _
-        "0  Decrease decimal" & vbCrLf & "K  Zoom in" & vbCrLf & _
+        "M  Alignment" & vbCrLf & "Period  Increase decimal" & vbCrLf & _
+        "Comma  Decrease decimal" & vbCrLf & "K  Zoom in" & vbCrLf & _
         "L  Zoom out" & vbCrLf & "Z  Hide gridlines", vbInformation, ADDIN_TITLE
 End Sub
 
