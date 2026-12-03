@@ -51,6 +51,7 @@ Use the **ABS** ribbon tab or hold **Control + Shift** and press a key below. **
 | Key | Command |
 | --- | --- |
 | T | Cycle font color |
+| A | Auto font color by cell content |
 | V | Cycle cell fill |
 | R | Cycle top and right borders |
 | N | Cycle grouped number, currency, percentage, and multiple formats |
@@ -58,6 +59,8 @@ Use the **ABS** ribbon tab or hold **Control + Shift** and press a key below. **
 | 9 / 0 | Show more / fewer decimal places |
 | K / L | Zoom in / out by five percentage points |
 | Z | Hide gridlines on the active worksheet |
+
+**Auto Font Color** colors selected numeric inputs blue, including dates and percentages. Formulas are black, explicit sheet references are green, and workbook links are red. Red takes priority over green. Text labels and blank cells keep their colors. Run the command again after editing cells to refresh the colors.
 
 Formatting preserves values and formulas. Cycling alignment on an entire merged range also unmerges it.
 

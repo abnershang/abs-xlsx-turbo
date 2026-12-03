@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.11
+
+- Press **Ctrl+Shift+A** or choose **ABS → Auto Font Color** to color selected cells. Numeric inputs turn blue, formulas black, sheet links green, and workbook links red. Workbook links take priority. Text labels and blanks keep their colors.
+- Run the command again after editing to refresh the colors. **Ctrl+Shift+T** still cycles colors manually.
+
 ## 2026.12.10
 
 - Press **Ctrl+Shift+Z** or choose **ABS → View → Hide Gridlines** to hide gridlines on the active worksheet. Pressing the shortcut again keeps them hidden.
