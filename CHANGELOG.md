@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.13
+
+- Look for the new white A on an emerald background on the **Home → ABS** and **ABS → About** buttons. Both still open the shortcut guide.
+- The README now links to the logo kit, including artwork, icons and usage guidelines.
+
 ## 2026.12.12
 
 - Press **Ctrl+Shift+Period** to show more decimal places and **Ctrl+Shift+Comma** to show fewer. Ctrl+Shift+9 and Ctrl+Shift+0 are available for Excel’s Unhide Rows and Unhide Columns commands.

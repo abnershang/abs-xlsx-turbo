@@ -15,7 +15,7 @@ The build downloads the Excel-authored workbook identified by `native/template.j
 
 ### Change the ribbon or macros
 
-For ribbon or icon changes, edit the corresponding file in `native/` and rebuild. When changing VBA, use Excel to compile the updated module.
+For ribbon layout changes, edit `native/customUI14.xml` and rebuild. For icon changes, update the [ribbon artwork](docs/brand/app/ribbon.svg), refresh the exports in the [logo kit](docs/brand/README.md), copy `docs/brand/app/ribbon-80.png` to `native/icon.png`, and rebuild. When changing VBA, use Excel to compile the updated module.
 
 1. Edit `native/AbsCommands.bas`. Import it into a blank workbook in Excel for Mac's Visual Basic Editor. Choose **Debug → Compile VBAProject** and save the workbook in a temporary folder as **Excel Add-In (.xlam)**.
 2. Build with `python3 scripts/build_xlam.py --template /path/to/Excel-saved.xlam`. Run the checks above starting with `--check`, so you test the new build. In a disposable workbook, try the changed commands from both the ribbon and the keyboard. For a Fill smoke test, enter `=1+2` in an unfilled cell. **ABS → Fill** followed by **Control + Shift + V** should take it from pale yellow to cyan while the cell displays **3**.

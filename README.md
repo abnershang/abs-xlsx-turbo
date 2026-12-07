@@ -1,4 +1,4 @@
-# ABS XLSX Turbo for Excel on Mac
+# <img src="docs/brand/app/ribbon.svg" width="40" height="40" align="absmiddle" alt=""> ABS XLSX Turbo for Excel on Mac
 
 Cycle through cell formats and adjust zoom with keyboard shortcuts in desktop Excel for Mac. This independent add-in adapts the formatting workflow from Training The Street’s TTS Turbo Macros. [**Download the latest ABS add-in**](https://github.com/abnershang/abs-xlsx-turbo/releases/latest)
 
@@ -67,3 +67,5 @@ If the decimal shortcuts don’t respond while Pinyin is active, switch macOS to
 Formatting preserves values and formulas. Cycling alignment on an entire merged range also unmerges it.
 
 For build, testing, and release instructions, see [Contributing](CONTRIBUTING.md).
+
+The [logo kit](docs/brand/README.md) includes artwork, icons and usage guidelines.
